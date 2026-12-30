@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Society Finance Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:15px}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;background:#e6ecf2;padding:1.25rem;display:flex;justify-content:center;color:#2C2C2A;overflow-x:hidden}
+.app{background:#f0f4f8;padding:1.25rem;border-radius:16px;width:100%;max-width:900px;box-shadow:0 4px 20px rgba(4,44,83,.08)}
+.app-header{margin-bottom:1.1rem}
+.app-header h2{font-size:20px;font-weight:700;color:#042C53;display:flex;align-items:center;gap:6px}
+.app-header p{font-size:13px;color:#185FA5;margin-top:3px}
+
+/* Navigation Mode Tabs */
+.mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.mode-tab{padding:11px 6px;border-radius:12px;border:1.5px solid #dde3ec;background:#fff;cursor:pointer;text-align:center;transition:all .15s;min-height:48px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.mode-tab:hover{border-color:#85B7EB;background:#f5f9ff}
+.mode-tab:active{transform:scale(.98)}
+.mode-tab.active{background:#042C53;border-color:#042C53;box-shadow:0 2px 8px rgba(4,44,83,.18)}
+.mode-tab .ticon{font-size:20px;display:block;margin-bottom:4px;color:#185FA5}
+.mode-tab.active .ticon{color:#B5D4F4}
+.mode-tab .tname{font-size:13px;font-weight:600;color:#0C447C;line-height:1.2}
+.mode-tab.active .tname{color:#fff}
+
+.step-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5F5E5A;margin-bottom:8px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+
+/* Loan Cards Grid */
+.loan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.loan-card{background:#fff;border:1.5px solid #e0e4ea;border-radius:11px;padding:11px 10px;cursor:pointer;transition:all .15s;text-align:left;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.loan-card:hover{border-color:#85B7EB;background:#f5f9ff}
+.loan-card:active{transform:scale(.98)}
+.loan-card.active{background:#042C53;border-color:#042C53;box-shadow:0 2px 8px rgba(4,44,83,.15)}
+.loan-card .licon{font-size:18px;color:#185FA5;margin-bottom:5px;display:block}
+.loan-card.active .licon{color:#B5D4F4}
+.loan-card .lname{font-size:12.5px;font-weight:600;color:#0C447C;line-height:1.25}
+.loan-card.active .lname{color:#E6F1FB}
+.loan-card .llimit{font-size:11px;color:#5F5E5A;margin-top:3px;line-height:1.25}
+.loan-card.active .llimit{color:#85B7EB}
+
+/* Form Controls */
+.form-section{background:#fff;border-radius:12px;border:1px solid #dde3ec;padding:1.15rem;margin-bottom:1rem}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.1rem}
+.field{margin-bottom:1.1rem}
+.field:last-child,.field-row .field{margin-bottom:0}
+.field label{font-size:13px;color:#444441;display:block;margin-bottom:6px;font-weight:600}
+.input-wrap{position:relative}
+.prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;font-weight:500;color:#444441;pointer-events:none}
+.suffix{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:#042C53;pointer-events:none}
+
+input[type=number],input[type=date]{width:100%;height:44px;padding:9px 12px 9px 28px;font-size:16px;background:#f7f9fc;border:1.5px solid #dde3ec;border-radius:9px;color:#2C2C2A;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+input[type=date]{padding-left:12px}
+input[type=number]:focus,input[type=date]:focus{border-color:#185FA5;background:#fff;box-shadow:0 0 0 3px rgba(24,95,165,.12)}
+
+.rate-edit-wrap{position:relative;width:98px;flex-shrink:0}
+.rate-edit-wrap input[type=number]{height:40px;padding:6px 24px 6px 8px;font-size:16px;font-weight:600;text-align:right;color:#042C53;background:#E6F1FB;border:1.5px solid #B5D4F4;border-radius:8px;font-variant-numeric:tabular-nums}
+.rate-edit-wrap input[type=number]:focus{background:#fff;border-color:#185FA5}
+.rate-edit-wrap.fd-rate input[type=number]{color:#0F6E56;background:#E1F5EE;border-color:#9FE1CB}
+.rate-edit-wrap.fd-rate .suffix{color:#0F6E56}
+.rate-edit-wrap.rd-rate input[type=number]{color:#534AB7;background:#EEEDFE;border-color:#CECBF6}
+.rate-edit-wrap.rd-rate .suffix{color:#534AB7}
+
+/* Touch-Friendly Sliders */
+.range-row{display:flex;align-items:center;gap:12px;min-height:40px}
+.range-row input[type=range]{flex:1;accent-color:#185FA5;height:28px;cursor:pointer}
+.range-val{font-size:14px;font-weight:600;min-width:68px;text-align:right;color:#042C53;background:#E6F1FB;padding:7px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.hint{font-size:11.5px;color:#5F5E5A;margin-top:5px}
+.err{color:#A32D2D;font-size:12px;margin-top:6px;display:flex;align-items:center;gap:4px;font-weight:500}
+
+/* Metrics Summary Grid */
+.metrics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:1rem}
+.metric{background:#fff;border:1px solid #dde3ec;border-radius:11px;padding:12px 14px;min-width:0}
+.metric.hero{background:#042C53;border-color:#042C53;grid-column:span 2}
+.metric.hero2{background:#0F6E56;border-color:#0F6E56;grid-column:span 2}
+.metric.hero3{background:#534AB7;border-color:#534AB7;grid-column:span 2}
+.metric .mlabel{font-size:10.5px;color:#888780;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;line-height:1.3}
+.metric.hero .mlabel,.metric.hero2 .mlabel,.metric.hero3 .mlabel{color:rgba(255,255,255,.7)}
+.metric .mval{font-size:19px;font-weight:700;color:#0C447C;word-break:break-word}
+.metric.hero .mval,.metric.hero2 .mval,.metric.hero3 .mval{font-size:25px;color:#fff}
+.metric .msub{font-size:11px;color:#888780;margin-top:3px;line-height:1.35}
+.metric.hero .msub,.metric.hero2 .msub,.metric.hero3 .msub{color:rgba(255,255,255,.65)}
+
+/* Option Toggle Buttons */
+.payout-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.rd-tenure-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tog-btn{background:#f7f9fc;border:1.5px solid #dde3ec;border-radius:8px;padding:10px 6px;cursor:pointer;font-size:12.5px;font-weight:500;color:#444441;font-family:inherit;transition:all .12s;text-align:center;min-height:42px;display:flex;align-items:center;justify-content:center}
+.tog-btn:hover{border-color:#85B7EB}
+.tog-btn:active{transform:scale(.98)}
+.tog-btn.active{background:#0F6E56;border-color:#0F6E56;color:#fff;font-weight:600}
+.tog-btn.rd-tog.active{background:#534AB7;border-color:#534AB7;color:#fff;font-weight:600}
+
+/* Schedule Table with Smooth Mobile Horizontal Scroll */
+.table-wrap{background:#fff;border:1px solid #dde3ec;border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.table-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #eef0f4;flex-wrap:wrap;gap:8px}
+.table-top span{font-size:13px;font-weight:600;color:#2C2C2A}
+
+.scroll{max-height:380px;overflow-y:auto;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f0f4f8;padding:8px 9px;text-align:right;font-weight:600;color:#5F5E5A;font-size:11px;position:sticky;top:0;z-index:2;white-space:nowrap}
+th:first-child,th:nth-child(2){text-align:left}
+td{padding:8px 9px;border-top:1px solid #f0f2f5;text-align:right;color:#2C2C2A;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{text-align:left;color:#888780;font-weight:600}
+td:nth-child(2){text-align:left;color:#444441}
+tr:hover td{background:#f7f9fc}
+tr.final-row td{background:#EEF4FB;font-weight:600}
+.p-col{color:#0C447C;font-weight:600}
+.i-col{color:#854F0B}
+.b-col{color:#3B6D11}
+.t-col{color:#042C53;font-weight:600}
+
+/* ===== MOBILE RESPONSIVE BREAKPOINTS ===== */
+@media(max-width:640px){
+  body{padding:0;background:#f0f4f8}
+  .app{border-radius:0;padding:1rem .85rem 2rem;box-shadow:none;min-height:100vh}
+  .app-header{margin-bottom:1rem}
+  .app-header h2{font-size:18px}
+  .app-header p{font-size:12px}
+
+  .mode-tabs{gap:6px;margin-bottom:1rem}
+  .mode-tab{padding:9px 4px}
+  .mode-tab .ticon{font-size:18px;margin-bottom:2px}
+  .mode-tab .tname{font-size:12px}
+
+  .loan-grid{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:1rem}
+  .loan-card{padding:10px 9px}
+  .loan-card .licon{font-size:17px;margin-bottom:4px}
+  .loan-card .lname{font-size:12.5px}
+  .loan-card .llimit{font-size:10.5px}
+
+  .form-section{padding:1rem .9rem}
+  .field-row{grid-template-columns:1fr;gap:12px}
+
+  .rd-tenure-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .rd-tenure-grid .tog-btn{font-size:11.5px;padding:8px 4px}
+
+  .metrics-grid{gap:7px}
+  .metric{padding:10px 11px}
+  .metric .mval{font-size:17px}
+  .metric.hero .mval,.metric.hero2 .mval,.metric.hero3 .mval{font-size:22px}
+
+  table{font-size:11.5px}
+  th,td{padding:7px 6px}
+  th:first-child,td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+  th:first-child{background:#f0f4f8;z-index:3}
+  tr.final-row td:first-child{background:#EEF4FB}
+}
+
+@media(max-width:380px){
+  .metric .mval{font-size:15.5px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-header">
+    <h2>🏦 Society finance calculator</h2>
+    <p>Loan EMI · Fixed deposit · Recurring deposit</p>
+  </div>
+
+  <div class="mode-tabs">
+    <div class="mode-tab active" id="tab-emi" onclick="setMode('emi')">
+      <span class="ticon">💳</span>
+      <div class="tname">Loan EMI</div>
+    </div>
+    <div class="mode-tab" id="tab-fd" onclick="setMode('fd')">
+      <span class="ticon">🏦</span>
+      <div class="tname">Fixed deposit</div>
+    </div>
+    <div class="mode-tab" id="tab-rd" onclick="setMode('rd')">
+      <span class="ticon">📅</span>
+      <div class="tname">Recurring deposit</div>
+    </div>
+  </div>
+
+  <!-- ===== EMI ===== -->
+  <div id="emiSection">
+    <div class="step-label">Step 1 — Choose loan type</div>
+    <div class="loan-grid" id="loanGrid"></div>
+    <div id="emiForm" style="display:none">
+      <div class="step-label">Step 2 — Enter details</div>
+      <div class="form-section">
+        <div class="field-row">
+          <div class="field">
+            <label>Loan amount</label>
+            <div class="input-wrap"><span class="prefix">₹</span><input type="number" inputmode="decimal" id="amtInput" min="1000" step="1000" placeholder="0"/></div>
+            <div class="err" id="amtErr" style="display:none">⚠ <span></span></div>
+          </div>
+          <div class="field">
+            <label>Loan date</label>
+            <input type="date" id="loanDateInput"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Annual interest rate (%)</label>
+          <div class="range-row">
+            <input type="range" id="rateRange" min="1" max="24" step="0.05" value="10.5"/>
+            <div class="rate-edit-wrap">
+              <input type="number" inputmode="decimal" id="rateInput" min="0" max="50" step="0.05" value="10.50"/>
+              <span class="suffix">%</span>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Number of instalments</label>
+          <div class="range-row"><input type="range" id="tenureRange" min="1" step="1" value="12"/><span class="range-val" id="tenureVal">12 mo</span></div>
+          <div class="hint" id="tenureHint"></div>
+        </div>
+      </div>
+    </div>
+    <div id="emiResults" style="display:none">
+      <div class="step-label">Step 3 — Repayment schedule</div>
+      <div class="metrics-grid" id="emiMetrics"></div>
+      <div class="table-wrap">
+        <div class="table-top"><span id="schedHeaderSummary">Monthly repayment schedule</span></div>
+        <div class="scroll">
+          <table>
+            <thead id="schedHead"></thead>
+            <tbody id="sched"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FD ===== -->
+  <div id="fdSection" style="display:none">
+    <div class="step-label">Fixed deposit details</div>
+    <div class="form-section">
+      <div class="field">
+        <label>Principal amount</label>
+        <div class="input-wrap"><span class="prefix">₹</span><input type="number" inputmode="decimal" id="fdAmt" min="500" step="500" placeholder="0"/></div>
+      </div>
+      <div class="field">
+        <label>Annual interest rate (%)</label>
+        <div class="range-row">
+          <input type="range" id="fdRate" min="1" max="20" step="0.05" value="8" style="accent-color:#0F6E56"/>
+          <div class="rate-edit-wrap fd-rate">
+            <input type="number" inputmode="decimal" id="fdRateInput" min="0" max="50" step="0.05" value="8.00"/>
+            <span class="suffix">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tenure (months)</label>
+        <div class="range-row"><input type="range" id="fdTenure" min="1" max="120" step="1" value="12" style="accent-color:#0F6E56"/><span class="range-val" id="fdTenureVal" style="color:#0F6E56;background:#E1F5EE">12 mo</span></div>
+      </div>
+      <div class="field">
+        <label>Interest payout</label>
+        <div class="payout-grid" id="payoutGrid">
+          <button class="tog-btn" onclick="setPayout(this,'monthly')">Monthly</button>
+          <button class="tog-btn active" onclick="setPayout(this,'maturity')">On maturity</button>
+        </div>
+      </div>
+    </div>
+    <div id="fdResults" style="display:none">
+      <div class="step-label">FD summary</div>
+      <div class="metrics-grid" id="fdMetrics"></div>
+    </div>
+  </div>
+
+  <!-- ===== RD ===== -->
+  <div id="rdSection" style="display:none">
+    <div class="step-label">Recurring deposit details</div>
+    <div class="form-section">
+      <div class="field">
+        <label>Monthly instalment</label>
+        <div class="input-wrap"><span class="prefix">₹</span><input type="number" inputmode="decimal" id="rdAmt" min="100" step="100" placeholder="0"/></div>
+      </div>
+      <div class="field">
+        <label>Annual interest rate (%)</label>
+        <div class="range-row">
+          <input type="range" id="rdRate" min="1" max="20" step="0.05" value="7.5" style="accent-color:#534AB7"/>
+          <div class="rate-edit-wrap rd-rate">
+            <input type="number" inputmode="decimal" id="rdRateInput" min="0" max="50" step="0.05" value="7.50"/>
+            <span class="suffix">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tenure</label>
+        <div class="rd-tenure-grid" id="rdTenureGrid">
+          <button class="tog-btn rd-tog active" onclick="setRdTenure(this,12)">12 Mo (1 Yr)</button>
+          <button class="tog-btn rd-tog" onclick="setRdTenure(this,24)">24 Mo (2 Yrs)</button>
+          <button class="tog-btn rd-tog" onclick="setRdTenure(this,36)">36 Mo (3 Yrs)</button>
+        </div>
+      </div>
+    </div>
+    <div id="rdResults" style="display:none">
+      <div class="step-label">RD maturity summary</div>
+      <div class="metrics-grid" id="rdMetrics"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LOANS=[
+  {name:'Surety loan',     max:700000, maxTenure:120, icon:'🛡️'},
+  {name:'Gold purchase',   max:200000, maxTenure:100, icon:'🪙'},
+  {name:'Flat loan',       max:200000, maxTenure:60,  icon:'🏢'},
+];
+
+const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DEFAULT_MAX=240;
+let sel=null, schedData=[], fdPayout='maturity', rdMonths=12;
+
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const fmtExact=n=>Number.isInteger(n)?'₹'+n.toLocaleString('en-IN'):'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fn=n=>Math.round(n).toLocaleString('en-IN');
+const fd2=n=>parseFloat(n).toFixed(2);
+
+function roundHalfUp(val){
+  return Math.floor(val+0.5+1e-9);
+}
+
+function bindRateSync(rangeId, inputId, defaultVal, maxSlider, callback){
+  const rEl=document.getElementById(rangeId);
+  const iEl=document.getElementById(inputId);
+
+  rEl.oninput=function(){
+    iEl.value=fd2(this.value);
+    callback();
+  };
+  iEl.oninput=function(){
+    const val=parseFloat(this.value);
+    if(isNaN(val)||val<0)return;
+    if(val<=maxSlider)rEl.value=val;
+    callback();
+  };
+  iEl.onblur=function(){
+    let val=parseFloat(this.value);
+    if(isNaN(val)||val<0)val=defaultVal;
+    this.value=fd2(val);
+    if(val<=maxSlider)rEl.value=val;
+    callback();
+  };
+}
+
+(function initDate(){
+  const d=new Date();
+  const yyyy=d.getFullYear();
+  const mm=String(d.getMonth()+1).padStart(2,'0');
+  const dd=String(d.getDate()).padStart(2,'0');
+  document.getElementById('loanDateInput').value=`${yyyy}-${mm}-${dd}`;
+})();
+
+function getInstallmentMonthLabel(baseDateStr, instIndex){
+  let base=baseDateStr?new Date(baseDateStr+'T00:00:00'):new Date();
+  if(isNaN(base.getTime()))base=new Date();
+  const dt=new Date(base.getFullYear(), base.getMonth()+(instIndex-1), 1);
+  const mon=MONTHS_SHORT[dt.getMonth()];
+  const yr=String(dt.getFullYear()).slice(-2);
+  return `${mon} / ${yr}`;
+}
+
+const grid=document.getElementById('loanGrid');
+LOANS.forEach((l,i)=>{
+  const d=document.createElement('div');d.className='loan-card';
+  const ts=l.maxTenure?`Max ${l.maxTenure} mo`:'Flexible';
+  d.innerHTML=`<span class="licon">${l.icon}</span><div class="lname">${l.name}</div><div class="llimit">Max ${fmt(l.max)} · ${ts}</div>`;
+  d.onclick=()=>pickLoan(i);grid.appendChild(d);
+});
+
+function setMode(m){
+  ['emi','fd','rd'].forEach(k=>{
+    document.getElementById(k+'Section').style.display=k===m?'':'none';
+    document.getElementById('tab-'+k).classList.toggle('active',k===m);
+  });
+}
+
+function pickLoan(i){
+  sel=i;
+  document.querySelectorAll('.loan-card').forEach((c,j)=>c.classList.toggle('active',j===i));
+  const loan=LOANS[i];
+  const maxT=loan.maxTenure||DEFAULT_MAX;
+  const tr=document.getElementById('tenureRange');
+  tr.max=maxT;
+  if(parseInt(tr.value)>maxT)tr.value=maxT;
+  updateTenureDisplay();
+  document.getElementById('tenureHint').textContent=loan.maxTenure?`Max ${loan.maxTenure} instalments`:'Flexible tenure';
+  const formEl=document.getElementById('emiForm');
+  formEl.style.display='';
+  document.getElementById('amtInput').value='';
+  document.getElementById('amtErr').style.display='none';
+  document.getElementById('emiResults').style.display='none';
+  if(window.innerWidth<=640){
+    formEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+function updateTenureDisplay(){
+  document.getElementById('tenureVal').textContent=document.getElementById('tenureRange').value+' mo';
+}
+
+bindRateSync('rateRange', 'rateInput', 10.5, 24, goEMI);
+bindRateSync('fdRate', 'fdRateInput', 8.0, 20, goFD);
+bindRateSync('rdRate', 'rdRateInput', 7.5, 20, goRD);
+
+document.getElementById('tenureRange').oninput=function(){updateTenureDisplay();goEMI();};
+document.getElementById('amtInput').oninput=validateEMI;
+document.getElementById('loanDateInput').onchange=goEMI;
+
+document.getElementById('fdTenure').oninput=function(){document.getElementById('fdTenureVal').textContent=this.value+' mo';goFD();};
+document.getElementById('fdAmt').oninput=goFD;
+
+document.getElementById('rdAmt').oninput=goRD;
+
+function setPayout(btn,val){
+  fdPayout=val;
+  document.querySelectorAll('#payoutGrid .tog-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  goFD();
+}
+
+function setRdTenure(btn,months){
+  rdMonths=months;
+  document.querySelectorAll('#rdTenureGrid .tog-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  goRD();
+}
+
+function validateEMI(){
+  if(sel===null)return;
+  const loan=LOANS[sel];
+  const amt=parseFloat(document.getElementById('amtInput').value);
+  const errEl=document.getElementById('amtErr');
+  if(!amt||amt<=0){
+    errEl.style.display='none';
+    document.getElementById('emiResults').style.display='none';
+    return;
+  }
+  if(amt>loan.max){
+    errEl.style.display='flex';
+    errEl.querySelector('span').textContent=`Maximum for ${loan.name} is ${fmt(loan.max)}`;
+    document.getElementById('emiResults').style.display='none';
+    return;
+  }
+  errEl.style.display='none';
+  goEMI();
+}
+
+function goEMI(){
+  if(sel===null)return;
+  const amt=parseFloat(document.getElementById('amtInput').value);
+  const loan=LOANS[sel];
+  if(!amt||amt<=0||amt>loan.max)return;
+
+  let annualRate=parseFloat(document.getElementById('rateInput').value);
+  if(isNaN(annualRate)||annualRate<0)annualRate=10.5;
+  const tenure=parseInt(document.getElementById('tenureRange').value);
+  const loanDateStr=document.getElementById('loanDateInput').value;
+
+  const rawPrincipal=amt/tenure;
+  let stdPrincipal=Math.ceil(rawPrincipal/50)*50;
+  if(stdPrincipal*(tenure-1)>=amt){
+    stdPrincipal=Math.floor(rawPrincipal/50)*50;
+    if(stdPrincipal===0)stdPrincipal=amt/tenure;
+  }
+
+  schedData=[];
+  let outstanding=amt;
+  let totalInterest=0;
+  let firstPayment=null;
+  let lastPayment=null;
+  let lastPrincipal=0;
+
+  for(let m=1;m<=tenure;m++){
+    const rawInterest=(outstanding*annualRate)/(100*12);
+    const interestThisMonth=roundHalfUp(rawInterest);
+    const principalThisMonth=(m===tenure)?outstanding:Math.min(stdPrincipal,outstanding);
+    const totalPayment=principalThisMonth+interestThisMonth;
+    const closingBalance=Math.max(0,outstanding-principalThisMonth);
+    const monthLabel=getInstallmentMonthLabel(loanDateStr,m);
+
+    if(m===1)firstPayment=totalPayment;
+    if(m===tenure){
+      lastPayment=totalPayment;
+      lastPrincipal=principalThisMonth;
+    }
+    totalInterest+=interestThisMonth;
+
+    schedData.push({
+      m,
+      monthLabel,
+      opening:outstanding,
+      principal:principalThisMonth,
+      interest:interestThisMonth,
+      total:totalPayment,
+      closing:closingBalance,
+      isLast:(m===tenure)
+    });
+    outstanding=closingBalance;
+  }
+
+  const totalPayment=amt+totalInterest;
+
+  document.getElementById('schedHeaderSummary').textContent=`Monthly repayment schedule · Total Interest: ${fmt(totalInterest)}`;
+
+  document.getElementById('emiMetrics').innerHTML=`
+    <div class="metric hero">
+      <div class="mlabel">First instalment (${schedData[0].monthLabel})</div>
+      <div class="mval">${fmt(firstPayment)}</div>
+      <div class="msub">Last instalment (${schedData[tenure-1].monthLabel}): ${fmt(lastPayment)}</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Regular principal (Inst 1–${tenure>1?tenure-1:1})</div>
+      <div class="mval" style="color:#0C447C">${fmt(stdPrincipal)}</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Last instalment principal (Inst ${tenure})</div>
+      <div class="mval" style="color:#0F6E56">${fmt(lastPrincipal)}</div>
+    </div>
+    <div class="metric"><div class="mlabel">Total interest</div><div class="mval" style="color:#854F0B">${fmt(totalInterest)}</div></div>
+    <div class="metric"><div class="mlabel">Total repayment</div><div class="mval" style="color:#3B6D11">${fmt(totalPayment)}</div></div>
+    <div class="metric"><div class="mlabel">Loan amount</div><div class="mval" style="color:#444441">${fmt(amt)}</div></div>
+    <div class="metric"><div class="mlabel">Interest rate</div><div class="mval" style="color:#444441">${annualRate.toFixed(2)}% p.a.</div></div>`;
+
+  showAll();
+  document.getElementById('emiResults').style.display='';
+}
+
+function showAll(){
+  document.getElementById('schedHead').innerHTML=`<tr>
+    <th>Inst</th>
+    <th>Month</th>
+    <th>Principal (₹)</th>
+    <th>Interest (₹)</th>
+    <th>Total (₹)</th>
+    <th>Balance (₹)</th>
+  </tr>`;
+  document.getElementById('sched').innerHTML=schedData.map(r=>`
+    <tr class="${r.isLast?'final-row':''}">
+      <td>${r.m}</td>
+      <td>${r.monthLabel}</td>
+      <td class="p-col">${fn(r.principal)}</td>
+      <td class="i-col">${fn(r.interest)}</td>
+      <td class="t-col">${fn(r.total)}</td>
+      <td class="b-col">${r.closing===0?'—':fn(r.closing)}</td>
+    </tr>`).join('');
+}
+
+// ===== FD CALCULATION =====
+function goFD(){
+  const P=parseFloat(document.getElementById('fdAmt').value);
+  if(!P||P<=0){document.getElementById('fdResults').style.display='none';return;}
+  let rate=parseFloat(document.getElementById('fdRateInput').value);
+  if(isNaN(rate)||rate<0)rate=8.0;
+  const months=parseInt(document.getElementById('fdTenure').value);
+  const R=rate/100;
+  const T=months/12;
+
+  if(fdPayout==='monthly'){
+    const intPerMonth=P*R/12;
+    const totalPeriods=months;
+    const totalInt=intPerMonth*totalPeriods;
+    document.getElementById('fdMetrics').innerHTML=`
+      <div class="metric hero2"><div class="mlabel">Monthly payout</div><div class="mval">${fmt(intPerMonth)}</div><div class="msub">${months} months · ${rate.toFixed(2)}% p.a.</div></div>
+      <div class="metric"><div class="mlabel">Principal</div><div class="mval" style="color:#0F6E56">${fmt(P)}</div></div>
+      <div class="metric"><div class="mlabel">Total interest</div><div class="mval" style="color:#854F0B">${fmt(totalInt)}</div></div>
+      <div class="metric"><div class="mlabel">Number of payouts</div><div class="mval" style="color:#444441">${totalPeriods}</div></div>`;
+  } else {
+    const n=4;
+    const maturity=P*Math.pow(1+R/n,n*T);
+    const totalInt=maturity-P;
+    document.getElementById('fdMetrics').innerHTML=`
+      <div class="metric hero2"><div class="mlabel">Maturity amount</div><div class="mval">${fmt(maturity)}</div><div class="msub">${months} months · ${rate.toFixed(2)}% p.a.</div></div>
+      <div class="metric"><div class="mlabel">Principal</div><div class="mval" style="color:#0F6E56">${fmt(P)}</div></div>
+      <div class="metric"><div class="mlabel">Total interest</div><div class="mval" style="color:#854F0B">${fmt(totalInt)}</div></div>
+      <div class="metric"><div class="mlabel">Effective annual yield</div><div class="mval" style="color:#444441">${(((maturity/P)**(1/T)-1)*100).toFixed(2)}%</div></div>`;
+  }
+  document.getElementById('fdResults').style.display='';
+}
+
+// ===== RD =====
+function goRD(){
+  const inst=parseFloat(document.getElementById('rdAmt').value);
+  if(!inst||inst<=0){document.getElementById('rdResults').style.display='none';return;}
+  let rate=parseFloat(document.getElementById('rdRateInput').value);
+  if(isNaN(rate)||rate<0)rate=7.5;
+  const n=rdMonths;
+  const monthlyRate=rate/100/12;
+
+  const instalmentMonths=(n*(n+1))/2;
+  const totalDeposit=inst*n;
+  const totalInterest=(inst*instalmentMonths)*monthlyRate;
+  const maturityAmount=totalDeposit+totalInterest;
+
+  document.getElementById('rdMetrics').innerHTML=`
+    <div class="metric hero3">
+      <div class="mlabel">Maturity amount</div>
+      <div class="mval">${fmtExact(maturityAmount)}</div>
+      <div class="msub">${n} months · ${rate.toFixed(2)}% p.a.</div>
+    </div>
+    <div class="metric"><div class="mlabel">Total deposited</div><div class="mval" style="color:#534AB7">${fmt(totalDeposit)}</div></div>
+    <div class="metric"><div class="mlabel">Total interest</div><div class="mval" style="color:#854F0B">${fmtExact(totalInterest)}</div></div>
+    <div class="metric"><div class="mlabel">Interest rate</div><div class="mval" style="color:#444441">${rate.toFixed(2)}% p.a.</div></div>
+    <div class="metric"><div class="mlabel">Tenure</div><div class="mval" style="color:#0F6E56">${n} Months</div></div>`;
+
+  document.getElementById('rdResults').style.display='';
+}
+</script>
+</body>
+</html>
